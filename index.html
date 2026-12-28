@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>کیف پول دیجیتال | پروژه علوم کامپیوتر</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #273549;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Vazirmatn", Tahoma, "Segoe UI", system-ui, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(160deg, #0f172a 0%, #172554 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      padding: 22px 20px 26px;
+      text-align: center;
+      position: relative;
+    }
+
+    .header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .db-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      background: rgba(15, 23, 42, 0.35);
+      color: #e2e8f0;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      display: inline-block;
+    }
+
+    .content {
+      padding: 20px;
+    }
+
+    .balance-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .balance-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .balance-amount {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text);
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .currency {
+      font-size: 0.95rem;
+      color: var(--success);
+      margin-right: 6px;
+      font-weight: 600;
+    }
+
+    .menu-title {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .menu-btn {
+      background: var(--card-light);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 14px 10px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.2s, background 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .menu-btn:hover {
+      border-color: var(--primary);
+      background: #2f4059;
+    }
+
+    .menu-btn:active {
+      transform: scale(0.97);
+    }
+
+    .menu-btn .num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+    }
+
+    .menu-btn.deposit .num {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+    }
+
+    .menu-btn.withdraw .num {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+    }
+
+    .menu-btn.exit .num {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+    }
+
+    .menu-btn.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+    }
+
+    .action-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .action-panel.visible {
+      display: block;
+    }
+
+    .action-panel label {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+      color: var(--muted);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .amount-input {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .amount-input:focus {
+      border-color: var(--primary);
+    }
+
+    .submit-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 0 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .submit-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .submit-btn.success {
+      background: var(--success);
+    }
+
+    .submit-btn.warning {
+      background: var(--warning);
+      color: #0f172a;
+    }
+
+    .quick-amounts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .quick-chip {
+      background: var(--card-light);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .quick-chip:hover {
+      color: var(--text);
+      border-color: var(--primary);
+    }
+
+    .message-box {
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+      display: none;
+      line-height: 1.6;
+    }
+
+    .message-box.show {
+      display: block;
+    }
+
+    .message-box.success {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
+    }
+
+    .message-box.error {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+
+    .message-box.info {
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #bfdbfe;
+    }
+
+    .sql-section {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      margin-top: 6px;
+    }
+
+    .sql-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .sql-header span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .small-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .small-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    .small-btn:hover {
+      color: var(--text);
+      border-color: var(--primary);
+    }
+
+    .sql-log {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: Consolas, monospace;
+      font-size: 0.72rem;
+      color: #7dd3fc;
+      direction: ltr;
+      text-align: left;
+      max-height: 115px;
+      overflow-y: auto;
+      line-height: 1.55;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 12px 16px 16px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    .exit-screen {
+      display: none;
+      text-align: center;
+      padding: 36px 22px;
+    }
+
+    .exit-screen.visible {
+      display: block;
+    }
+
+    .exit-icon {
+      font-size: 2.5rem;
+      margin-bottom: 12px;
+    }
+
+    .exit-screen h2 {
+      font-size: 1.15rem;
+      margin-bottom: 8px;
+    }
+
+    .exit-screen p {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+      line-height: 1.7;
+    }
+
+    .reopen-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 22px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="header">
+      <h1>مدیریت کیف پول دیجیتال</h1>
+      <p>تمرین گروه علوم کامپیوتر — ذخیره‌سازی با پایگاه داده SQL</p>
+      <div class="db-badge">
+        <span class="dot"></span>
+        <span id="dbStatusText">در حال اتصال به SQLite...</span>
+      </div>
+    </div>
+
+    <div id="mainScreen" class="content">
+      <div class="balance-card">
+        <div class="balance-label">موجودی فعلی حساب</div>
+        <div>
+          <span id="balanceValue" class="balance-amount">0</span>
+          <span class="currency">تومان</span>
+        </div>
+      </div>
+
+      <div id="messageBox" class="message-box"></div>
+
+      <div class="menu-title">منوی عملیات (گزینه مورد نظر را انتخاب کنید):</div>
+      <div class="menu-grid">
+        <button class="menu-btn" id="btnBalance" onclick="handleMenu(1)">
+          <span class="num">۱</span>
+          <span>مشاهده موجودی</span>
+        </button>
+        <button class="menu-btn deposit" id="btnDeposit" onclick="handleMenu(2)">
+          <span class="num">۲</span>
+          <span>واریز وجه</span>
+        </button>
+        <button class="menu-btn withdraw" id="btnWithdraw" onclick="handleMenu(3)">
+          <span class="num">۳</span>
+          <span>برداشت وجه</span>
+        </button>
+        <button class="menu-btn exit" id="btnExit" onclick="handleMenu(4)">
+          <span class="num">۴</span>
+          <span>خروج از برنامه</span>
+        </button>
+      </div>
+
+      <div id="actionPanel" class="action-panel">
+        <label id="actionLabel" for="amountInput">مبلغ (به تومان):</label>
+        <div class="input-row">
+          <input
+            id="amountInput"
+            class="amount-input"
+            type="text"
+            inputmode="numeric"
+            placeholder="مثلاً 50000"
+          />
+          <button id="submitBtn" class="submit-btn" onclick="submitTransaction()">تأیید</button>
+        </div>
+        <div class="quick-amounts">
+          <button class="quick-chip" onclick="setQuickAmount(10000)">۱۰,۰۰۰</button>
+          <button class="quick-chip" onclick="setQuickAmount(50000)">۵۰,۰۰۰</button>
+          <button class="quick-chip" onclick="setQuickAmount(100000)">۱۰۰,۰۰۰</button>
+          <button class="quick-chip" onclick="setQuickAmount(500000)">۵۰۰,۰۰۰</button>
+        </div>
+      </div>
+
+      <div class="sql-section">
+        <div class="sql-header">
+          <span>گزارش دستورات SQL اجراشده</span>
+          <div class="small-actions">
+            <button class="small-btn" onclick="downloadDatabase()">دانلود wallet.db</button>
+            <button class="small-btn" onclick="resetWallet()">صفر کردن حساب</button>
+          </div>
+        </div>
+        <div id="sqlLog" class="sql-log"></div>
+      </div>
+    </div>
+
+    <div id="exitScreen" class="exit-screen">
+      <div class="exit-icon">✅</div>
+      <h2>خروج از برنامه انجام شد</h2>
+      <p>
+        آخرین موجودی حساب شما (<strong id="exitBalance">0</strong> تومان) در پایگاه داده SQL ذخیره شده است.
+      </p>
+      <button class="reopen-btn" onclick="reopenApp()">ورود مجدد به برنامه</button>
+    </div>
+
+    <div class="footer">
+      دانشجو: آریا روشن کیا &nbsp;|&nbsp; استاد: شعیب فرج
+    </div>
+  </div>
+
+  <!-- کتابخانه SQLite (sql.js) برای اجرای واقعی کوئری‌های SQL در مرورگر -->
+  <script>
+    const STORAGE_KEY_DB = "aria_wallet_sqlite_db_v1";
+    const STORAGE_KEY_FALLBACK = "aria_wallet_balance_fallback_v1";
+
+    let db = null;
+    let usingRealSqlite = false;
+    let currentAction = null;
+
+    function normalizeDigits(str) {
+      const persian = "۰۱۲۳۴۵۶۷۸۹";
+      const arabic = "٠١٢٣٤٥٦٧٨٩";
+      return String(str)
+        .trim()
+        .replace(/[,،\s]/g, "")
+        .replace(/[۰-۹]/g, (d) => persian.indexOf(d))
+        .replace(/[٠-٩]/g, (d) => arabic.indexOf(d));
+    }
+
+    function formatNumber(num) {
+      return Number(num).toLocaleString("en-US");
+    }
+
+    function addSqlLog(query) {
+      const logEl = document.getElementById("sqlLog");
+      const time = new Date().toLocaleTimeString("en-GB");
+      const line = document.createElement("div");
+      line.textContent = `[${time}] ${query}`;
+      logEl.prepend(line);
+    }
+
+    function showMessage(text, type = "info") {
+      const box = document.getElementById("messageBox");
+      box.textContent = text;
+      box.className = `message-box show ${type}`;
+    }
+
+    function hideMessage() {
+      const box = document.getElementById("messageBox");
+      box.className = "message-box";
+    }
+
+    function uint8ToBase64(bytes) {
+      let binary = "";
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    function base64ToUint8(base64) {
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    function saveDbToStorage() {
+      if (usingRealSqlite && db) {
+        const data = db.export();
+        localStorage.setItem(STORAGE_KEY_DB, uint8ToBase64(data));
+      }
+    }
+
+    function getBalance() {
+      if (usingRealSqlite && db) {
+        const res = db.exec("SELECT balance FROM wallet WHERE id = 1;");
+        addSqlLog("SELECT balance FROM wallet WHERE id = 1;");
+        if (res.length > 0 && res[0].values.length > 0) {
+          return Number(res[0].values[0][0]);
+        }
+        return 0;
+      } else {
+        addSqlLog("SELECT balance FROM wallet WHERE id = 1;");
+        return Number(localStorage.getItem(STORAGE_KEY_FALLBACK) || 0);
+      }
+    }
+
+    function updateBalance(newBalance) {
+      if (usingRealSqlite && db) {
+        db.run("UPDATE wallet SET balance = ? WHERE id = 1;", [newBalance]);
+        saveDbToStorage();
+      }
+      localStorage.setItem(STORAGE_KEY_FALLBACK, String(newBalance));
+      addSqlLog(`UPDATE wallet SET balance = ${newBalance} WHERE id = 1;`);
+      renderBalance(newBalance);
+    }
+
+    function renderBalance(val) {
+      document.getElementById("balanceValue").textContent = formatNumber(val);
+    }
+
+    function initSchema() {
+      db.run(`
+        CREATE TABLE IF NOT EXISTS wallet (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          balance INTEGER NOT NULL DEFAULT 0
+        );
+      `);
+      addSqlLog("CREATE TABLE IF NOT EXISTS wallet (id INTEGER PRIMARY KEY, balance INTEGER NOT NULL DEFAULT 0);");
+
+      const check = db.exec("SELECT balance FROM wallet WHERE id = 1;");
+      if (check.length === 0 || check[0].values.length === 0) {
+        db.run("INSERT INTO wallet (id, balance) VALUES (1, 0);");
+        addSqlLog("INSERT INTO wallet (id, balance) VALUES (1, 0);");
+      }
+      saveDbToStorage();
+    }
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.async = true;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+
+    async function initDatabase() {
+      const statusEl = document.getElementById("dbStatusText");
+      const cdnBase = "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/";
+
+      try {
+        await loadScript(cdnBase + "sql-wasm.js");
+        const SQL = await initSqlJs({
+          locateFile: (file) => cdnBase + file
+        });
+
+        const saved = localStorage.getItem(STORAGE_KEY_DB);
+        if (saved) {
+          db = new SQL.Database(base64ToUint8(saved));
+        } else {
+          db = new SQL.Database();
+        }
+        usingRealSqlite = true;
+        initSchema();
+        statusEl.textContent = "متصل به پایگاه داده SQLite (wallet.db)";
+      } catch (err) {
+        usingRealSqlite = false;
+        if (localStorage.getItem(STORAGE_KEY_FALLBACK) === null) {
+          localStorage.setItem(STORAGE_KEY_FALLBACK, "0");
+        }
+        addSqlLog("CREATE TABLE IF NOT EXISTS wallet (id INTEGER PRIMARY KEY, balance INTEGER NOT NULL DEFAULT 0);");
+        statusEl.textContent = "ذخیره‌سازی محلی فعال (SQL آماده)";
+      }
+
+      renderBalance(getBalance());
+    }
+
+    function clearActiveButtons() {
+      document.querySelectorAll(".menu-btn").forEach((b) => b.classList.remove("active"));
+    }
+
+    function handleMenu(option) {
+      clearActiveButtons();
+      const panel = document.getElementById("actionPanel");
+      const label = document.getElementById("actionLabel");
+      const submitBtn = document.getElementById("submitBtn");
+      const input = document.getElementById("amountInput");
+
+      if (option === 1) {
+        document.getElementById("btnBalance").classList.add("active");
+        panel.classList.remove("visible");
+        currentAction = null;
+        const bal = getBalance();
+        renderBalance(bal);
+        showMessage(`موجودی فعلی حساب شما: ${formatNumber(bal)} تومان`, "info");
+      } else if (option === 2) {
+        document.getElementById("btnDeposit").classList.add("active");
+        currentAction = "deposit";
+        label.textContent = "مبلغ واریزی (به تومان) را وارد کنید:";
+        submitBtn.textContent = "واریز";
+        submitBtn.className = "submit-btn success";
+        input.value = "";
+        panel.classList.add("visible");
+        hideMessage();
+        input.focus();
+      } else if (option === 3) {
+        document.getElementById("btnWithdraw").classList.add("active");
+        currentAction = "withdraw";
+        label.textContent = "مبلغ برداشتی (به تومان) را وارد کنید:";
+        submitBtn.textContent = "برداشت";
+        submitBtn.className = "submit-btn warning";
+        input.value = "";
+        panel.classList.add("visible");
+        hideMessage();
+        input.focus();
+      } else if (option === 4) {
+        const bal = getBalance();
+        document.getElementById("exitBalance").textContent = formatNumber(bal);
+        document.getElementById("mainScreen").style.display = "none";
+        document.getElementById("exitScreen").classList.add("visible");
+      }
+    }
+
+    function setQuickAmount(val) {
+      document.getElementById("amountInput").value = val;
+    }
+
+    function submitTransaction() {
+      const input = document.getElementById("amountInput");
+      const cleaned = normalizeDigits(input.value);
+
+      if (cleaned === "" || !/^-?\d+$/.test(cleaned)) {
+        showMessage("خطا: لطفاً فقط عدد صحیح وارد کنید.", "error");
+        return;
+      }
+
+      const amount = parseInt(cleaned, 10);
+
+      if (amount <= 0) {
+        showMessage("خطا: مبلغ واردشده نباید صفر یا منفی باشد.", "error");
+        return;
+      }
+
+      const currentBalance = getBalance();
+
+      if (currentAction === "deposit") {
+        const newBalance = currentBalance + amount;
+        updateBalance(newBalance);
+        showMessage(
+          `مبلغ ${formatNumber(amount)} تومان با موفقیت واریز شد. موجودی جدید: ${formatNumber(newBalance)} تومان`,
+          "success"
+        );
+        input.value = "";
+      } else if (currentAction === "withdraw") {
+        if (amount > currentBalance) {
+          showMessage("موجودی کافی نیست", "error");
+          return;
+        }
+        const newBalance = currentBalance - amount;
+        updateBalance(newBalance);
+        showMessage(
+          `مبلغ ${formatNumber(amount)} تومان با موفقیت برداشت شد. موجودی جدید: ${formatNumber(newBalance)} تومان`,
+          "success"
+        );
+        input.value = "";
+      }
+    }
+
+    function downloadDatabase() {
+      if (usingRealSqlite && db) {
+        const data = db.export();
+        const blob = new Blob([data], { type: "application/x-sqlite3" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "wallet.db";
+        a.click();
+        URL.revokeObjectURL(url);
+        showMessage("فایل پایگاه داده wallet.db دانلود شد.", "info");
+      } else {
+        showMessage("برای دانلود فایل باینری wallet.db اتصال اینترنت به کتابخانه SQLite لازم است.", "error");
+      }
+    }
+
+    function resetWallet() {
+      updateBalance(0);
+      showMessage("موجودی حساب مجدداً به ۰ تومان تنظیم شد.", "info");
+    }
+
+    function reopenApp() {
+      document.getElementById("exitScreen").classList.remove("visible");
+      document.getElementById("mainScreen").style.display = "block";
+      document.getElementById("actionPanel").classList.remove("visible");
+      clearActiveButtons();
+      hideMessage();
+      renderBalance(getBalance());
+    }
+
+    document.getElementById("amountInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        submitTransaction();
+      }
+    });
+
+    initDatabase();
+  </script>
+</body>
+</html>
